@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QR1cleDIacpVVnAnTkgOzaILOO9IyCCC6PlKK8W7ONc='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uRxLbpdfqVMmm4mLXuAMxO643V91znxeyL2tJDkoXDw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f3"><title>Mission Day｜休日のお出かけミッション | KLAB8</title>
 <meta name="description" content="いつもの休日に小さな冒険を。お出かけのミッションに挑戦して、このブラウザに記録を残せます。">
 <link rel="canonical" href="https://klab8.github.io/Mission-Day/">
@@ -18,6 +18,17 @@
 @media(max-width:760px){nav,main,footer{width:min(93%,530px)}nav{height:62px}.logo{font-size:19px;gap:6px}.logo svg{width:31px}.level{padding:8px 11px;font-size:12px}.plain{font-size:13px}main{grid-template-columns:1fr;margin:15px auto}.poster{min-height:0;height:165px}.poster,.panel{border-radius:18px}.art{width:85%;left:26%;height:190%;top:-63%}.inside{background:linear-gradient(90deg,#161616 5%,#161616eb 30%,transparent 80%);padding:18px}.tag{font-size:10px}.rank{display:none}h1{font-size:43px;margin:13px 0 9px}.intro{font-size:12px}.panel,dialog{padding:20px}h2{font-size:21px}.line{min-height:57px}.block{padding:12px 0}.label{font-size:14px;gap:6px}.muted{margin:4px 0 12px}.num{width:82px;font-size:17px}.step{width:38px}.seg{margin-top:8px}.act{min-height:51px}.seg button{font-size:13px}footer{font-size:11px}.label em{font-size:10px}}
 @media(max-width:370px){.panel{padding:15px}.label em{display:none}.num{width:76px}.level svg,nav .plain svg{display:none}.seg button{font-size:12px}.poster{height:148px}.inside{padding:13px}.group{gap:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+button.kl-save,#kl-image button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;width:auto;height:auto;padding:7px 12px;border:1px solid #414639;border-radius:99px;background:#191b16;color:#e0ff72;font:700 13px/1.4 sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;letter-spacing:0}
+#kl-image{position:fixed;inset:0;margin:auto;width:min(390px,92vw);box-sizing:border-box;max-height:90dvh;overflow:auto;padding:22px;background:white;color:#191b16;border:1px solid #65715a;border-radius:16px;text-align:left;font:15px/1.6 sans-serif;z-index:100}
+#kl-image:not([open]),#kl-image [hidden]{display:none!important}
+#kl-image::backdrop{background:#101410aa}
+#kl-image>button:first-child{float:right}
+#kl-image h2{font:700 19px/34px sans-serif;color:#171915;margin:0}
+#kl-image p{font:14px/1.5 sans-serif;color:#393d35;margin:12px 0}
+#kl-image canvas{position:static;display:block;width:100%;height:auto;max-width:100%;border-radius:10px;margin:12px 0}
+#kl-image :focus-visible,button.kl-save:focus-visible{outline:3px solid #4380db;outline-offset:2px}
+@media print{button.kl-save,#kl-image{display:none!important}}
 </style>
 <header><nav><div class="logo"><svg viewBox="0 0 40 40" width="39"><rect width="40" height="40" rx="11" fill="#171717"/><path d="M5 29 16 10 20 17 13 29ZM17 29 27 12 36 29 29 29 27 24 24 29" fill="white"/></svg>Mission Day</div><div class="group"><button class="plain center" id="log"></button><button class="level center" id="level"></button></div></nav></header>
 <p id="warning"></p><main><aside class="poster"><svg class="art" viewBox="0 0 480 640" preserveAspectRatio="none" aria-hidden="true" id="art"></svg><div class="inside"><div class="tag">KLAB8 &nbsp; / &nbsp; FIELD SERIES</div><h1>MISSION<br>DAY<span style="color:var(--lime)">.</span></h1><div class="intro">いつもの休日を、冒険に。</div><div class="rank" id="rank"></div></div></aside><section class="panel" id="panel"></section></main>
@@ -128,7 +139,6 @@ document.addEventListener('click',e=>{
 });
 rank();if(s.m)draw();else setup();setInterval(timer,1000)
 
-// KLAB8 public links. No input or result is included in a share URL.
 ;(()=>{
  const host=document.querySelector('footer');
  if(!host)return;
@@ -140,30 +150,21 @@ rank();if(s.m)draw();else setup();setInterval(timer,1000)
   if(tag==='button')el.type='button';
   parent.append(el);return el
  };
- const open=make('button','URLを共有',host);
- open.className='kl-share';open.setAttribute('aria-haspopup','dialog');
+ const open=make('button','結果画像を保存',host);
+ open.className='kl-save';open.setAttribute('aria-haspopup','dialog');
  const box=make('dialog','',document.body);
- box.id='kl-links';box.setAttribute('aria-labelledby','kl-title');
+ box.id='kl-image';box.setAttribute('aria-labelledby','kl-image-title');
  const close=make('button','閉じる',box);close.onclick=()=>box.close();
- make('h2','公開URLを共有',box).id='kl-title';
- make('p','入力内容や結果は共有されません。',box);
- const field=make('input','',box);field.readOnly=true;field.value=url;field.setAttribute('aria-label','公開URL');
- const row=make('div','',box);
- const copy=make('button','コピー',row);
- for(const [label,prefix] of [['X','https://twitter.com/intent/tweet?url='],['LINE','https://social-plugins.line.me/lineit/share?url=']]){
-  const a=make('a',label,row);a.href=prefix+encodeURIComponent(url);a.target='_blank';a.rel='noopener noreferrer'
- }
+ make('h2','結果画像の保存',box).id='kl-image-title';
  const status=make('p','',box);status.setAttribute('role','status');
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);status.textContent='コピーしました。'}catch{field.select();status.textContent='選択したURLをコピーしてください。'}};
- const show=()=>{status.textContent='';box.showModal()};
- open.onclick=show;
+ const show=()=>box.showModal();
  const canvas=make('canvas','',box);canvas.width=1080;canvas.height=600;
  canvas.setAttribute('role','img');
- const download=make('button','結果画像を保存',box);
+ const download=make('button','PNGを保存',box);
  const read=id=>document.getElementById(id)?.textContent.trim()||'';
  const preview=()=>{
   const value=document.querySelector('#rank b')?.textContent;
-  canvas.hidden=download.hidden=!value;if(!value)return;
+  canvas.hidden=download.hidden=!value;if(!value){status.textContent='結果が出てから保存できます。';return}
   canvas.setAttribute('aria-label',name+' '+value);
   const g=canvas.getContext('2d');
   g.fillStyle='#141614';g.fillRect(0,0,1080,600);
@@ -176,7 +177,7 @@ rank();if(s.m)draw();else setup();setInterval(timer,1000)
   if(!blob){status.textContent='画像を作成できませんでした。';return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='KLAB8-result.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
  });
- open.onclick=()=>{preview();show()};
+ open.onclick=()=>{status.textContent='';preview();show()};
 
 })();
 </script></html>
